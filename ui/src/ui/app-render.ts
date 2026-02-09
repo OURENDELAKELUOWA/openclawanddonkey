@@ -77,6 +77,7 @@ import { renderOverview } from "./views/overview.ts";
 import { renderSessions } from "./views/sessions.ts";
 import { renderSkills } from "./views/skills.ts";
 import { renderUsage } from "./views/usage.ts";
+import { renderMobileActions } from "./views/mobile-actions.ts";
 
 const AVATAR_DATA_RE = /^data:/i;
 const AVATAR_HTTP_RE = /^https?:\/\//i;
@@ -207,6 +208,29 @@ export function renderApp(state: AppViewState) {
             ${isChat ? renderChatControls(state) : nothing}
           </div>
         </section>
+
+        ${
+          state.tab === "mobile"
+            ? renderMobileActions({
+                connected: state.connected,
+                uptimeMs: (state.hello?.snapshot as { uptimeMs?: number } | undefined)?.uptimeMs ?? null,
+                presenceCount: presenceCount,
+                sessionsCount: sessionsCount,
+                cronEnabled: state.cronStatus?.enabled ?? null,
+                cronNext: cronNext,
+                channelsSnapshot: state.channelsSnapshot,
+                channelsLoading: state.channelsLoading,
+                nodes: state.nodes,
+                chatSending: state.chatSending,
+                chatRunId: state.chatRunId,
+                lastError: state.lastError,
+                onNavigate: (tab) => state.setTab(tab as import("./navigation.ts").Tab),
+                onSendQuickMessage: (message) => state.handleSendChat(message),
+                onAbortChat: () => void state.handleAbortChat(),
+                onRefresh: () => state.loadOverview(),
+              })
+            : nothing
+        }
 
         ${
           state.tab === "overview"

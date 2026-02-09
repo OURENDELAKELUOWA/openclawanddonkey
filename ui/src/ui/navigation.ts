@@ -1,7 +1,7 @@
 import type { IconName } from "./icons.js";
 
 export const TAB_GROUPS = [
-  { label: "Chat", tabs: ["chat"] },
+  { label: "Chat", tabs: ["mobile", "chat"] },
   {
     label: "Control",
     tabs: ["overview", "channels", "instances", "sessions", "usage", "cron"],
@@ -21,6 +21,7 @@ export type Tab =
   | "skills"
   | "nodes"
   | "chat"
+  | "mobile"
   | "config"
   | "debug"
   | "logs";
@@ -36,6 +37,7 @@ const TAB_PATHS: Record<Tab, string> = {
   skills: "/skills",
   nodes: "/nodes",
   chat: "/chat",
+  mobile: "/mobile",
   config: "/config",
   debug: "/debug",
   logs: "/logs",
@@ -128,6 +130,8 @@ export function iconForTab(tab: Tab): IconName {
       return "folder";
     case "chat":
       return "messageSquare";
+    case "mobile":
+      return "smartphone";
     case "overview":
       return "barChart";
     case "channels":
@@ -177,6 +181,8 @@ export function titleForTab(tab: Tab) {
       return "Nodes";
     case "chat":
       return "Chat";
+    case "mobile":
+      return "Remote";
     case "config":
       return "Config";
     case "debug":
@@ -210,6 +216,8 @@ export function subtitleForTab(tab: Tab) {
       return "Paired devices, capabilities, and command exposure.";
     case "chat":
       return "Direct gateway chat session for quick interventions.";
+    case "mobile":
+      return "Mobile-friendly quick actions and gateway health at a glance.";
     case "config":
       return "Edit ~/.openclaw/openclaw.json safely.";
     case "debug":

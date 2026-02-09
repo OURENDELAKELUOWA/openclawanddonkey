@@ -317,6 +317,45 @@ export function createGatewayHttpServer(opts: {
     try {
       const configSnapshot = loadConfig();
       const trustedProxies = configSnapshot.gateway?.trustedProxies ?? [];
+
+      // Lightweight mobile status endpoint for polling (widgets, Shortcuts, etc.)
+      const reqUrl = new URL(req.url ?? "/", "http://localhost");
+      if (req.method === "GET" && reqUrl.pathname === "/api/mobile/status") {
+        const isLocal = isLocalDirectRequest(req, trustedProxies);
+        if (!isLocal) {
+          const bearer = getBearerToken(req);
+          const token = bearer ?? getHeader(req, "x-openclaw-token");
+          const authResult = await authorizeGatewayConnect({
+            auth: resolvedAuth,
+            connectAuth: { token: token ?? undefined },
+            req,
+            trustedProxies,
+          });
+          if (!authResult.ok) {
+            sendUnauthorized(res);
+            return;
+          }
+        }
+        let nodeCount = 0;
+        let operatorCount = 0;
+        for (const c of clients) {
+          const mode = c.connect?.client?.mode;
+          if (mode === "node") nodeCount++;
+          else operatorCount++;
+        }
+        const uptimeSeconds = Math.floor(
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          (typeof (globalThis as any).process !== "undefined" ? (globalThis as any).process.uptime() : 0),
+        );
+        sendJson(res, 200, {
+          ok: true,
+          gateway: "online",
+          clients: { nodes: nodeCount, operators: operatorCount, total: clients.size },
+          uptime: uptimeSeconds,
+        });
+        return;
+      }
+
       if (await handleHooksRequest(req, res)) {
         return;
       }
